@@ -1,4 +1,3 @@
-[CampusFind-README.md](https://github.com/user-attachments/files/36892308/CampusFind-README.md)
 # CampusFind — Smart Campus Lost & Found Portal
 
 > A simple, searchable campus lost-and-found platform with smart item suggestions.
