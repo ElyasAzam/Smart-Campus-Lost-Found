@@ -3,6 +3,24 @@
  const $ = s => document.querySelector(s);
  const token = () => sessionStorage.getItem('campus-admin-token');
  const escapeHTML = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function themedConfirm(message, title='Confirm action', confirmText='Continue') {
+   if (typeof window.campusConfirm === 'function') return window.campusConfirm(message,{title,confirmText,danger:true});
+   return new Promise(resolve=>{
+     const overlay=document.createElement('div'); overlay.className='cf-dialog-backdrop';
+     overlay.innerHTML='<section class="cf-dialog" role="dialog" aria-modal="true" tabindex="-1"><div class="cf-dialog-mark" aria-hidden="true">!</div><h2 class="cf-dialog-title"></h2><p class="cf-dialog-message"></p><div class="cf-dialog-actions"><button type="button" class="cf-dialog-btn cf-dialog-cancel">Cancel</button><button type="button" class="cf-dialog-btn cf-dialog-confirm is-danger"></button></div></section>';
+     overlay.querySelector('.cf-dialog-title').textContent=title;
+     overlay.querySelector('.cf-dialog-message').textContent=message;
+     overlay.querySelector('.cf-dialog-confirm').textContent=confirmText;
+     let done=false; const finish=value=>{if(done)return;done=true;document.removeEventListener('keydown',onKey);overlay.classList.add('is-closing');setTimeout(()=>overlay.remove(),140);resolve(value);};
+     const onKey=e=>{if(e.key==='Escape'){e.preventDefault();finish(false);}if(e.key==='Enter'){e.preventDefault();finish(true);}};
+     document.addEventListener('keydown',onKey);
+     overlay.addEventListener('click',e=>{if(e.target===overlay)finish(false);});
+     overlay.querySelector('.cf-dialog-cancel').addEventListener('click',()=>finish(false));
+     overlay.querySelector('.cf-dialog-confirm').addEventListener('click',()=>finish(true));
+     document.body.appendChild(overlay);requestAnimationFrame(()=>{overlay.classList.add('is-visible');overlay.querySelector('.cf-dialog-cancel').focus();});
+   });
+ }
+
  async function request(path, options={}) {
    const headers = {'Content-Type':'application/json', ...(options.headers||{})};
    if (token()) headers.Authorization = `Bearer ${token()}`;
@@ -33,13 +51,13 @@
      } catch(err){say(err.message,true); if(/session|login|access/i.test(err.message)){sessionStorage.removeItem('campus-admin-token');setTimeout(()=>location.replace('/admin/login'),900);}}
    }
    $('#adminReports')?.addEventListener('change',async e=>{const id=e.target.dataset.status;if(!id)return;try{await request(`/admin/reports/${id}/status`,{method:'PATCH',body:JSON.stringify({status:e.target.value})});say('Report status updated.');}catch(err){say(err.message,true);load();}});
-   $('#adminReports')?.addEventListener('click',async e=>{const id=e.target.dataset.delete;if(!id)return;if(!confirm('Delete this report permanently?'))return;try{await request(`/admin/reports/${id}`,{method:'DELETE'});say('Report deleted.');load();}catch(err){say(err.message,true);}});
+   $('#adminReports')?.addEventListener('click',async e=>{const id=e.target.dataset.delete;if(!id)return;if(!await themedConfirm('This report will be permanently deleted from CampusFind. This action cannot be undone.','Delete report?','Delete report'))return;try{await request(`/admin/reports/${id}`,{method:'DELETE'});say('Report deleted.');load();}catch(err){say(err.message,true);}});
    $('#adminUsers')?.addEventListener('click', async e => {
      const button = e.target.closest('[data-delete-user]');
      if (!button) return;
      const id = button.dataset.deleteUser;
      const email = button.closest('tr')?.children[1]?.textContent?.trim() || 'this user';
-     if (!confirm(`Permanently delete ${email} and all reports submitted by this account? This cannot be undone.`)) return;
+     if (!await themedConfirm(`Permanently delete ${email} and all reports submitted by this account? This cannot be undone.`,'Delete user and reports?','Delete user')) return;
      button.disabled = true;
      try {
        const result = await request(`/admin/users/${id}`, { method: 'DELETE' });

@@ -11,10 +11,10 @@ exports.create = (data, ownerId) => prisma.item.create({
   include: { owner: { select: { id: true, name: true, email: true, phone: true } } }
 });
 
-exports.list = async ({ page = 1, limit = 9, status, search, category }) => {
+exports.list = async ({ page = 1, limit = 9, status, search, category, includeClaimed = false }) => {
   page = Number(page); limit = Number(limit);
   const where = {
-    ...(status ? { status } : { status: { in: ['LOST', 'FOUND'] } }),
+    ...(status ? { status } : includeClaimed ? {} : { status: { in: ['LOST', 'FOUND'] } }),
     ...(category ? { category: { equals: category, mode: 'insensitive' } } : {}),
     ...(search ? { OR: [
       { title: { contains: search, mode: 'insensitive' } },

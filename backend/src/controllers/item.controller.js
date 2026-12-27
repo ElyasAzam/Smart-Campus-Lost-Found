@@ -26,6 +26,6 @@ exports.matches = catchAsync(async (req, res) => {
   res.json({ success: true, ...result });
 });
 exports.mine = catchAsync(async (req, res) => {
-  const result = await service.list({ ...req.query, limit: 50 });
+  const result = await service.list({ ...req.query, limit: 50, includeClaimed: true });
   res.json({ success: true, items: result.items.filter(i => i.ownerId === req.user.id) });
 });
