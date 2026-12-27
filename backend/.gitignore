@@ -2,4 +2,7 @@ node_modules/
 .env
 .DS_Store
 npm-debug.log*
-p
+
+# Local administrator credentials (created after changing admin login)
+/data/admin-credentials.json
+/data/admin-credentials.json.tmp

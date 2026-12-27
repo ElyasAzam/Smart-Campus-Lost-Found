@@ -1,0 +1,14 @@
+const router = require('express').Router();
+const rateLimit = require('express-rate-limit');
+const controller = require('../controllers/admin.controller');
+const admin = require('../middlewares/admin.middleware');
+router.post('/login', rateLimit({windowMs:15*60*1000,limit:8,standardHeaders:true,legacyHeaders:false}), controller.login);
+router.use(admin);
+router.patch('/credentials', controller.changeCredentials);
+router.get('/overview', controller.overview);
+router.get('/reports', controller.reports);
+router.patch('/reports/:id/status', controller.updateStatus);
+router.delete('/reports/:id', controller.removeReport);
+router.get('/users', controller.users);
+router.delete('/users/:id', controller.removeUser);
+module.exports = router;
