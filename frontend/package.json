@@ -1,0 +1,9 @@
+{
+  "name": "smart-campus-lost-found-frontend",
+  "version": "1.0.0",
+  "description": "Express and EJS web frontend for Campus Lost & Found",
+  "main": "server.js",
+  "scripts": { "dev": "nodemon server.js", "start": "node server.js" },
+  "dependencies": { "dotenv": "^16.4.7", "ejs": "^3.1.10", "express": "^4.21.2" },
+  "devDependencies": { "nodemon": "^3.1.9" }
+}

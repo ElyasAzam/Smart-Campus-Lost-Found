@@ -1,0 +1,15 @@
+<%- include('partials/head', {title:'Report an item'}) %><%- include('partials/nav') %>
+<main class="max-w-3xl mx-auto px-5 py-12"><p class="eyebrow">HELP THE COMMUNITY</p><h1 class="page-title">Report an item</h1><p class="muted mt-2">Add a few details so the right person can find it.</p>
+ <form id="itemForm" class="panel p-6 md:p-8 mt-8 grid md:grid-cols-2 gap-5">
+  <label class="form-label md:col-span-2">What happened?<select name="status" class="field mt-2" required><option value="LOST">I lost an item</option><option value="FOUND">I found an item</option></select></label>
+  <label class="form-label md:col-span-2">Item title<input name="title" class="field mt-2" placeholder="e.g. Black wireless headphones" required minlength="3"></label>
+  <label class="form-label">Category<select name="category" class="field mt-2" required><option value="">Select category</option><option>Electronics</option><option>Books & Notes</option><option>Clothing</option><option>Wallet / ID</option><option>Keys</option><option>Accessories</option><option>Other</option></select></label>
+  <label class="form-label">Date lost / found<input name="dateLost" type="date" class="field mt-2" required></label>
+  <label class="form-label md:col-span-2">Campus location<input name="location" class="field mt-2" placeholder="e.g. Main library, second floor" required></label>
+  <label class="form-label md:col-span-2">Description<textarea name="description" class="field mt-2" rows="4" placeholder="Color, brand, identifying details..." required minlength="10"></textarea></label>
+  <label class="form-label">Image URL <span class="text-slate-400 font-normal">(optional)</span><input name="imageUrl" type="url" class="field mt-2" placeholder="https://..."></label>
+  <label class="form-label">Contact detail <span class="text-slate-400 font-normal">(optional)</span><input name="contactInfo" class="field mt-2" placeholder="Phone / preferred contact"></label>
+  <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-3"><p class="text-xs text-slate-500">Your account email is shown as a contact option on the post.</p><button class="btn-primary" type="submit">Publish report →</button></div>
+  <p id="formMessage" class="md:col-span-2 text-sm"></p>
+ </form>
+</main><%- include('partials/footer') %></body></html>

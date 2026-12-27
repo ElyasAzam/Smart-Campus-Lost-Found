@@ -1,0 +1,10 @@
+<%- include('partials/head', {title: page === 'login' ? 'Log in' : 'Create account'}) %><%- include('partials/nav') %>
+<main class="max-w-md mx-auto px-5 py-14"><div class="text-center"><div class="mx-auto w-14 h-14 rounded-2xl bg-indigo-100 dark:bg-indigo-950 grid place-items-center text-2xl">🔐</div><h1 class="page-title mt-5"><%= page === 'login' ? 'Welcome back' : 'Join CampusFind' %></h1><p class="muted mt-2"><%= page === 'login' ? 'Log in to manage your campus reports.' : 'Create an account and help reunite lost items.' %></p></div>
+ <form id="authForm" class="panel p-6 mt-8 space-y-4" data-mode="<%= page %>">
+  <% if (page === 'register') { %><label class="form-label">Full name<input name="name" class="field mt-2" required minlength="2" placeholder="Your name"></label><% } %>
+  <label class="form-label">Email address<input name="email" type="email" class="field mt-2" required placeholder="you@campus.edu"></label>
+  <label class="form-label">Password<input name="password" type="password" class="field mt-2" required minlength="8" placeholder="At least 8 characters"></label>
+  <% if (page === 'register') { %><label class="form-label">Phone <span class="text-slate-400 font-normal">(optional)</span><input name="phone" class="field mt-2" placeholder="+93..."></label><% } %>
+  <button class="btn-primary w-full justify-center" type="submit"><%= page === 'login' ? 'Log in' : 'Create account' %> →</button><p id="formMessage" class="text-sm"></p>
+ </form><p class="text-center text-sm text-slate-500 mt-6"><%= page === 'login' ? "New here?" : "Already have an account?" %> <a class="font-bold text-brand-600" href="<%= page === 'login' ? '/register' : '/login' %>"><%= page === 'login' ? 'Create account' : 'Log in' %></a></p>
+</main><%- include('partials/footer') %></body></html>
