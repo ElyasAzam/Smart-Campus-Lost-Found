@@ -76,6 +76,7 @@ async function loadItems(page=1){
  const params=new URLSearchParams({page,limit:9});
  if($('#searchInput')?.value)params.set('search',$('#searchInput').value);
  if($('#statusFilter')?.value)params.set('status',$('#statusFilter').value);
+ if($('#categoryFilter')?.value)params.set('category',$('#categoryFilter').value);
  grid.innerHTML='<p class="muted">Searching…</p>';
  try{const data=await api(`/items?${params}`);grid.innerHTML=data.items.length?data.items.map(i=>itemCard(i)).join(''):'<p class="muted">No reports yet. Be the first to post one.</p>';
  $('#resultCount').textContent=`${data.pagination.total} report(s)`;
@@ -83,6 +84,8 @@ async function loadItems(page=1){
  }catch(err){grid.innerHTML=`<p class="text-rose-500">${esc(err.message)} Check that the backend is running.</p>`;}
 }
 $('#searchBtn')?.addEventListener('click',()=>loadItems(1));
+$('#statusFilter')?.addEventListener('change',()=>loadItems(1));
+$('#categoryFilter')?.addEventListener('change',()=>loadItems(1));
 $('#searchInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')loadItems(1)});
 if($('#itemsGrid'))loadItems();
 

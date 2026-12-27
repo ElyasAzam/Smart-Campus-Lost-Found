@@ -6,5 +6,5 @@
   <label class="form-label">Password<input name="password" type="password" class="field mt-2" required minlength="8" placeholder="At least 8 characters"></label>
   <% if (page === 'register') { %><label class="form-label">Phone <span class="text-slate-400 font-normal">(optional)</span><input name="phone" class="field mt-2" placeholder="+93..."></label><% } %>
   <button class="btn-primary w-full justify-center" type="submit"><%= page === 'login' ? 'Log in' : 'Create account' %> →</button><p id="formMessage" class="text-sm"></p>
- </form><p class="text-center text-sm text-slate-500 mt-6"><%= page === 'login' ? "New here?" : "Already have an account?" %> <a class="font-bold text-brand-600" href="<%= page === 'login' ? '/register' : '/login' %>"><%= page === 'login' ? 'Create account' : 'Log in' %></a></p>
+ </form><p class="text-center text-sm text-slate-500 mt-6"><%= page === 'login' ? "New here?" : "Already have an account?" %> <a class="font-bold text-brand-600" href="<%= page === 'login' ? '/register' : '/login' %>"><%= page === 'login' ? 'Create account' : 'Log in' %></a><% if (page === 'login') { %><span class="mx-2 text-slate-300">·</span><a class="font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600" href="/admin/login">Admin</a><% } %></p>
 </main><%- include('partials/footer') %></body></html>
