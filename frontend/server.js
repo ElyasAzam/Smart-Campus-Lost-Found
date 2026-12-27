@@ -15,6 +15,7 @@ app.get('/submit', (req, res) => res.render('submit', { page: 'submit' }));
 app.get('/login', (req, res) => res.render('auth', { page: 'login' }));
 app.get('/register', (req, res) => res.render('auth', { page: 'register' }));
 app.get('/dashboard', (req, res) => res.render('dashboard', { page: 'dashboard' }));
+app.get('/about', (req, res) => res.render('about', { page: 'about' }));
 
 const port = process.env.PORT || 3000;
 app.listen(port, () => console.log(`Frontend running at http://localhost:${port}`));

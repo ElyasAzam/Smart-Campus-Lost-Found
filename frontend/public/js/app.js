@@ -14,9 +14,11 @@ async function api(path, options={}) {
 function message(el, text, good=false){if(el){el.textContent=text;el.className=`text-sm ${good?'text-emerald-600':'text-rose-500'}`;}}
 function updateNav(){
  const logged=!!token();
- if($('#navLogin')) $('#navLogin').classList.toggle('hidden',logged);
- if($('#navRegister')) $('#navRegister').classList.toggle('hidden',logged);
- if($('#navLogout')) $('#navLogout').classList.toggle('hidden',!logged);
+ // Use inline display as well as the hidden class so responsive utility classes
+ // cannot accidentally make the login link reappear on desktop widths.
+ if($('#navLogin')) { $('#navLogin').classList.toggle('hidden', logged); $('#navLogin').style.display = logged ? 'none' : ''; }
+ if($('#navRegister')) { $('#navRegister').classList.toggle('hidden', logged); $('#navRegister').style.display = logged ? 'none' : ''; }
+ if($('#navLogout')) { $('#navLogout').classList.toggle('hidden', !logged); $('#navLogout').style.display = logged ? '' : 'none'; }
 }
 $('#themeToggle')?.addEventListener('click',()=>{
  const dark=document.documentElement.classList.toggle('dark');
@@ -35,18 +37,40 @@ $('#authForm')?.addEventListener('submit',async e=>{
 });
 
 $('#itemForm')?.addEventListener('submit',async e=>{
- e.preventDefault();if(!token()){location.href='/login';return;}
- const data=Object.fromEntries(new FormData(e.currentTarget).entries());
- try{await api('/items',{method:'POST',body:JSON.stringify(data)});message($('#formMessage'),'Your report was published successfully!',true);e.currentTarget.reset();}
+ e.preventDefault();
+ const form=document.getElementById('itemForm');
+ if(!form){message($('#formMessage'),'Could not find the report form. Please refresh the page.');return;}
+ if(!token()){location.href='/login';return;}
+ const data=Object.fromEntries(new FormData(form).entries());
+ try{
+  await api('/items',{method:'POST',body:JSON.stringify(data)});
+  message($('#formMessage'),'Your report was published successfully!',true);
+  document.getElementById('itemForm')?.reset();
+ }
  catch(err){message($('#formMessage'),err.message);}
 });
 
 function itemCard(item, dashboard=false){
- const icon=({Electronics:'🎧','Books & Notes':'📚',Clothing:'🧥','Wallet / ID':'💳',Keys:'🔑',Accessories:'🎒',Other:'📦'})[item.category]||'📦';
- const contact=item.contactInfo||item.owner?.phone||item.owner?.email||'No contact details shared';
- const canMail=item.owner?.email?`<a class="contact-link" href="mailto:${esc(item.owner.email)}?subject=${encodeURIComponent('CampusFind: '+item.title)}">Contact owner ↗</a>`:`<span class="text-xs text-slate-500">Contact: ${esc(contact)}</span>`;
- return `<article class="item-card"><div class="item-image">${item.imageUrl?`<img src="${esc(item.imageUrl)}" alt="${esc(item.title)}" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${icon}'">`:icon}</div><div class="item-card-body"><div class="flex items-center justify-between gap-2"><span class="${item.status==='FOUND'?'pill-found':'pill-lost'}">${item.status}</span><span class="text-xs text-slate-400">${new Date(item.dateLost).toLocaleDateString()}</span></div><h3 class="mt-3">${esc(item.title)}</h3><p class="mt-1">${esc(item.description.slice(0,125))}${item.description.length>125?'…':''}</p><div class="mt-3 text-xs text-slate-500">📍 ${esc(item.location)} · ${esc(item.category)}</div><div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center gap-2">${canMail}${dashboard&&item.ownerId===user()?.id?`<button class="text-xs font-bold text-rose-500" onclick="deleteItem(${item.id})">Delete</button>`:''}</div><div class="mt-3"><button class="text-xs font-extrabold text-brand-600" onclick="showMatches(${item.id})">🤖 Find smart matches</button><div id="matches-${item.id}" class="mt-2 text-xs"></div></div></div></article>`;
+ const icon=({Electronics:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M10 17h4"/></svg>','Books & Notes':'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5zM4 6h13M8 7v13"/></svg>',Clothing:'<svg viewBox="0 0 24 24"><path d="m8 4 4 2 4-2 4 4-3 3v9H7v-9L4 8z"/></svg>','Wallet / ID':'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18m-5 5h2"/></svg>',Keys:'<svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-3 3"/></svg>',Accessories:'<svg viewBox="0 0 24 24"><path d="M5 8h14l1 12H4zM9 8V6a3 3 0 0 1 6 0v2"/></svg>',Other:'<svg viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5m-9 5v8"/></svg>'})[item.category]||'<svg viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5m-9 5v8"/></svg>';
+ const email=item.owner?.email||'';
+ const phone=item.owner?.phone||'';
+ const contactBlock=`<div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+   <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Contact owner</span>${email?`<button type="button" class="copy-email text-xs font-bold text-brand-600 hover:underline" data-email="${esc(email)}">Copy email</button>`:''}</div>
+   ${email?`<a class="block text-sm font-semibold text-brand-600 hover:underline break-all select-all" href="mailto:${esc(email)}?subject=${encodeURIComponent('CampusFind: '+item.title)}">${esc(email)}</a>`:'<span class="block text-sm text-slate-500">Email not provided</span>'}
+   ${phone?`<a class="block text-sm text-slate-600 dark:text-slate-300 hover:text-brand-600" href="tel:${esc(phone)}">Phone: <span class="font-semibold select-all">${esc(phone)}</span></a>`:'<span class="block text-sm text-slate-500">Phone: Not provided</span>'}
+ </div>`;
+ return `<article class="item-card"><div class="item-image">${item.imageUrl?`<img src="${esc(item.imageUrl)}" alt="${esc(item.title)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='${icon.replace(/'/g,"\\'")}'">`:`<span class="category-icon">${icon}</span>`}</div><div class="item-card-body"><div class="flex items-center justify-between gap-2"><span class="${item.status==='FOUND'?'pill-found':'pill-lost'}">${esc(item.status)}</span><span class="text-xs text-slate-400">${new Date(item.dateLost).toLocaleDateString()}</span></div><h3 class="mt-3">${esc(item.title)}</h3><p class="mt-1">${esc(item.description.slice(0,125))}${item.description.length>125?'…':''}</p><div class="mt-3 text-xs text-slate-500">📍 ${esc(item.location)} · ${esc(item.category)}</div>${contactBlock}${dashboard&&item.ownerId===user()?.id?`<button class="mt-3 text-xs font-bold text-rose-500" onclick="deleteItem(${item.id})">Delete report</button>`:''}<div class="mt-3"><button class="text-xs font-extrabold text-brand-600" onclick="showMatches(${item.id})">Find smart matches</button><div id="matches-${item.id}" class="mt-2 text-xs"></div></div></div></article>`;
 }
+
+
+document.addEventListener('click', async (event)=>{
+ const button=event.target.closest('.copy-email'); if(!button) return;
+ const email=button.dataset.email;
+ try { await navigator.clipboard.writeText(email); button.textContent='Copied!'; }
+ catch { const field=document.createElement('textarea'); field.value=email; document.body.appendChild(field); field.select(); document.execCommand('copy'); field.remove(); button.textContent='Copied!'; }
+ setTimeout(()=>button.textContent='Copy email',1600);
+});
+
 async function loadItems(page=1){
  const grid=$('#itemsGrid');if(!grid)return;
  const params=new URLSearchParams({page,limit:9});

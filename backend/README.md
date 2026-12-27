@@ -1,44 +1,90 @@
-# Smart Campus Lost & Found — Backend
+# CampusFind Backend
 
-Node.js + Express REST API, Prisma ORM and PostgreSQL.
+Express.js REST API for the Smart Campus Lost & Found Portal. The API is written in JavaScript and uses Prisma ORM with PostgreSQL.
 
-## Setup on Windows 10
+## Responsibilities
 
-1. Install Node.js LTS and confirm `node -v` and `npm -v` in PowerShell.
-2. Open this `backend` folder in VS Code.
-3. Copy `.env.example` to a new file named `.env`.
-4. In pgAdmin, create a database named `campus_lost_found`.
-5. Edit `DATABASE_URL` in `.env` with your PostgreSQL username/password. Example:
-   `postgresql://postgres:YOUR_PASSWORD@localhost:5432/campus_lost_found?schema=public`
-6. Set a long random `JWT_SECRET`.
-7. In the backend terminal run:
-   ```powershell
-   npm install
-   npx prisma generate
-   npx prisma db push
-   npm run dev
-   ```
-8. Open `http://localhost:5000/api/health`. You should see a success message.
+- Register and authenticate student accounts.
+- Hash passwords with bcryptjs and issue JWT access tokens.
+- Create, read, update, and delete item reports.
+- Return owner contact details (name, email, and phone) for item listings.
+- Search, filter, and paginate reports.
+- Generate explainable similarity-based lost/found suggestions.
+- Apply request validation, authentication middleware, centralized error handling, security headers, and rate limiting.
 
-## Main API routes
+## Architecture
 
-- `POST /api/auth/register` — create account
-- `POST /api/auth/login` — login, returns JWT
-- `GET /api/auth/me` — current user (Bearer token)
-- `GET /api/items` — browse, search and paginate (`?search=phone&page=1&limit=9`)
-- `GET /api/items/:id` — item details
-- `POST /api/items` — create item (Bearer token)
-- `PATCH /api/items/:id` — edit own item
-- `DELETE /api/items/:id` — delete own item
-- `GET /api/items/:id/matches` — matching suggestions (Bearer token)
-- `GET /api/items/user/mine` — current user's posts (Bearer token)
+```text
+src/
+├── config/       # Environment and Prisma client configuration
+├── controllers/  # HTTP request/response handlers
+├── middlewares/  # Authentication, validation and error handling
+├── routes/       # REST endpoint definitions
+├── services/     # Business logic and Prisma operations
+├── utils/        # Shared errors and token helpers
+├── validators/   # Request validation rules
+├── app.js        # Express application configuration
+└── server.js     # Application entry point
+prisma/
+└── schema.prisma # PostgreSQL data model
+```
 
-## How matching works
+## Windows setup
 
-The matching service compares item category, shared title/description keywords, and location. It returns a percentage-like score and a short explanation. This is an explainable AI-style prototype, not a trained machine-learning model or external AI API.
+1. Install Node.js LTS and PostgreSQL.
+2. Create a database named `campus_lost_found`.
+3. Copy `.env.example` to `.env`.
+4. Set `DATABASE_URL` to your local PostgreSQL connection string and set a long random `JWT_SECRET`.
+5. Run:
 
-## Security and course concepts
+```powershell
+npm install
+npx prisma generate
+npx prisma db push
+npm run dev
+```
 
-Passwords are hashed with bcrypt; protected routes use JWT; request data is validated; Helmet adds security headers; rate limiting helps slow repeated requests; controllers call service functions; Prisma parameterizes database operations; centralized error handling is used.
+The API defaults to `http://localhost:5000`. Health check: `GET /api/health`.
 
-Do not commit `.env`. It contains private database credentials and the JWT secret.
+## Environment variables
+
+| Variable | Description |
+|---|---|
+| `PORT` | API port (default `5000`) |
+| `NODE_ENV` | `development` or `production` |
+| `DATABASE_URL` | PostgreSQL connection URL |
+| `JWT_SECRET` | Private signing secret; keep confidential |
+| `JWT_EXPIRES_IN` | Token lifetime (default `7d`) |
+| `FRONTEND_URL` | Allowed frontend origin, where configured |
+
+## API reference
+
+| Method | Route | Authentication |
+|---|---|---|
+| POST | `/api/auth/register` | Public |
+| POST | `/api/auth/login` | Public |
+| GET | `/api/auth/me` | Required |
+| GET | `/api/items` | Public |
+| GET | `/api/items/:id` | Public |
+| POST | `/api/items` | Required |
+| PATCH | `/api/items/:id` | Required; owner only |
+| DELETE | `/api/items/:id` | Required; owner only |
+| GET | `/api/items/:id/matches` | Required |
+| GET | `/api/items/user/mine` | Required |
+
+Pass the token as `Authorization: Bearer <token>` for protected routes.
+
+## Data model
+
+- `User`: name, unique email, password hash, optional phone, creation date.
+- `Item`: title, description, category, location, date, optional image/contact information, status, and owner relationship.
+
+Prisma schema changes should be followed by `npx prisma db push` during this prototype workflow. For production systems, use reviewed Prisma migrations instead.
+
+## Matching approach
+
+The matching service scores category agreement, shared description/title keywords, and location similarity. It is a transparent rule-based prototype for demonstrating matching logic; it is not a trained AI model.
+
+## Security
+
+Never commit `.env`. Use a unique production JWT secret and a managed PostgreSQL database in deployment. Public item results include the report owner's email and phone when provided, so use appropriate demo data during assessment.

@@ -1,0 +1,23 @@
+<%- include('partials/head', {title:'About CampusFind'}) %><%- include('partials/nav') %>
+<main class="max-w-6xl mx-auto px-5 py-14 md:py-20">
+  <section class="max-w-3xl">
+    <p class="eyebrow">ABOUT THE PLATFORM</p>
+    <h1 class="page-title mt-3">A better way to bring lost things home.</h1>
+    <p class="muted text-lg leading-8 mt-5">CampusFind is a campus-focused lost and found portal that helps students report missing belongings, share found items, and reconnect with the people who own them.</p>
+  </section>
+  <section class="grid md:grid-cols-3 gap-5 mt-12">
+    <article class="feature-card"><span class="about-icon"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5zM4 6h13M8 7v13"/></svg></span><h2>One shared place</h2><p>Keep lost and found reports together instead of relying on scattered notices and group chats.</p></article>
+    <article class="feature-card"><span class="about-icon"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10.8h5.6M10.8 8v5.6"/></svg></span><h2>Smarter discovery</h2><p>Search reports and explore suggested matches based on item details, categories, and campus locations.</p></article>
+    <article class="feature-card"><span class="about-icon"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4H12"/><path d="m15 5 2 2 4-4"/></svg></span><h2>Direct contact</h2><p>Contact details shared on a report make it easier to coordinate a safe return.</p></article>
+  </section>
+  <section class="panel p-7 md:p-10 mt-10">
+    <p class="eyebrow">HOW IT WORKS</p><h2 class="section-title">Simple for every student.</h2>
+    <div class="grid md:grid-cols-3 gap-7 mt-7">
+      <div><span class="step-number">01</span><h3 class="font-extrabold mt-3">Create an account</h3><p class="muted text-sm mt-2 leading-6">Register with your name and contact information so other students can reach you about a report.</p></div>
+      <div><span class="step-number">02</span><h3 class="font-extrabold mt-3">Post or browse</h3><p class="muted text-sm mt-2 leading-6">Submit a lost or found item with its description, category, and last known location.</p></div>
+      <div><span class="step-number">03</span><h3 class="font-extrabold mt-3">Make a connection</h3><p class="muted text-sm mt-2 leading-6">Review possible matches and contact the person who created the report.</p></div>
+    </div>
+  </section>
+  <section class="mt-10 flex flex-wrap items-center justify-between gap-5"><div><h2 class="text-2xl font-extrabold">Help reunite someone with their belongings.</h2><p class="muted mt-2">A small report can make a big difference.</p></div><a href="/browse" class="btn-primary">Browse reports <span aria-hidden="true">→</span></a></section>
+</main>
+<%- include('partials/footer') %></body></html>
