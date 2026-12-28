@@ -51,26 +51,46 @@ async function api(path, options={}) {
 function message(el, text, good=false){if(el){el.textContent=text;el.className=`text-sm ${good?'text-emerald-600':'text-rose-500'}`;}}
 function updateNav(){
  const logged=!!token();
- // Use inline display as well as the hidden class so responsive utility classes
- // cannot accidentally make the login link reappear on desktop widths.
- if($('#navLogin')) { $('#navLogin').classList.toggle('hidden', logged); $('#navLogin').style.display = logged ? 'none' : ''; }
- if($('#navRegister')) { $('#navRegister').classList.toggle('hidden', logged); $('#navRegister').style.display = logged ? 'none' : ''; }
- if($('#navLogout')) { $('#navLogout').classList.toggle('hidden', !logged); $('#navLogout').style.display = logged ? '' : 'none'; }
- const adminLink=$('#navAdmin'); if(adminLink) adminLink.classList.toggle('hidden', user()?.role !== 'ADMIN');
+ const setVisible=(selector,visible)=>{const el=$(selector);if(el){el.classList.toggle('hidden',!visible);el.style.display=visible?'':'none';}};
+ setVisible('#navLogin',!logged);setVisible('#navRegister',!logged);setVisible('#navLogout',logged);
+ const isAdmin=user()?.role==='ADMIN';
+ ['#navAdmin','#mobileAdmin'].forEach(selector=>setVisible(selector,isAdmin));
+ document.querySelectorAll('.auth-nav-link').forEach(link=>{link.dataset.authRequired='true';});
+}
+function updateThemeButton(){
+ const button=$('#themeToggle');if(!button)return;
+ const dark=document.documentElement.classList.contains('dark');
+ button.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');
+ button.setAttribute('title',dark?'Switch to light theme':'Switch to dark theme');
+ button.classList.toggle('is-dark',dark);
 }
 $('#themeToggle')?.addEventListener('click',()=>{
  const dark=document.documentElement.classList.toggle('dark');
- localStorage.setItem('campus-theme',dark?'dark':'light');
- $('#themeToggle').textContent=dark?'☀':'☾';
+ localStorage.setItem('campus-theme',dark?'dark':'light');updateThemeButton();
 });
-if($('#themeToggle')) $('#themeToggle').textContent=document.documentElement.classList.contains('dark')?'☀':'☾';
+updateThemeButton();
+$('#mobileNavToggle')?.addEventListener('click',()=>{
+ const button=$('#mobileNavToggle'),menu=$('#mobileNav');const open=button.getAttribute('aria-expanded')!=='true';
+ button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');menu.hidden=!open;
+});
+$('#mobileNav')?.addEventListener('click',e=>{if(e.target.closest('a')){$('#mobileNav').hidden=true;$('#mobileNavToggle')?.setAttribute('aria-expanded','false');}});
 $('#navLogout')?.addEventListener('click',()=>{localStorage.removeItem('campus-token');localStorage.removeItem('campus-user');location.href='/';});
 updateNav();
+
+
+// Guard protected navigation links and direct page access using the existing
+// client-side token model. API authorization remains enforced by the backend.
+function loginFor(path){const next=encodeURIComponent(path||'/dashboard');location.href=`/login?next=${next}`;}
+document.addEventListener('click',event=>{
+ const link=event.target.closest('a[href="/submit"],a[href="/dashboard"]');
+ if(link&&!token()){event.preventDefault();loginFor(link.getAttribute('href'));}
+});
+if(['/submit','/dashboard'].includes(location.pathname)&&!token())loginFor(location.pathname+location.search+location.hash);
 
 $('#authForm')?.addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget;const data=Object.fromEntries(new FormData(form).entries());const mode=form.dataset.mode;
  try{const result=await api(`/auth/${mode}`,{method:'POST',body:JSON.stringify(data)});
- localStorage.setItem('campus-token',result.token);localStorage.setItem('campus-user',JSON.stringify(result.user));location.href='/dashboard';
+ localStorage.setItem('campus-token',result.token);localStorage.setItem('campus-user',JSON.stringify(result.user));const requested=new URLSearchParams(location.search).get('next');const safeNext=requested&&requested.startsWith('/')&&!requested.startsWith('//')?requested:'/dashboard';location.href=safeNext;
  }catch(err){message($('#formMessage'),err.message);}
 });
 
